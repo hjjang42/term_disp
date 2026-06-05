@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동서울 터미널 출발 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-purple: #91008d;
+      --brand-orange: #f58220;
+      --brand-grey: #707070;
+      --bg-deep: #0e0a12;
+      --bg-panel: #16121c;
+      --bg-row-alt: rgba(145, 0, 141, 0.06);
+      --bg-row-hover: rgba(245, 130, 32, 0.1);
+      --header-from: #7a1078;
+      --header-to: #3d083c;
+      --accent-amber: var(--brand-orange);
+      --accent-orange: var(--brand-orange);
+      --accent-purple: var(--brand-purple);
+      --accent-green: #5fd68a;
+      --accent-cyan: #d9b8dc;
+      --accent-red: #e85d5d;
+      --text-dim: #9a8fa3;
+      --text-body: #e8e4ec;
+      --border: rgba(145, 0, 141, 0.28);
+      --glow-amber: 0 0 14px rgba(245, 130, 32, 0.45);
+      --glow-purple: 0 0 14px rgba(145, 0, 141, 0.4);
+      --glow-green: 0 0 10px rgba(95, 214, 138, 0.35);
+
+      --pad: 8px;
+      --gap: 5px;
+      --banner-h: 6.5vh;
+      --clock-w: clamp(140px, 18vw, 220px);
+      --chrome-h: 2.3vh;
+      --table-head-h: 4vh;
+      --text-banner: 2.4vh;
+      --text-banner-sub: 1.25vh;
+      --text-clock: 3.4vh;
+      --text-clock-date: 1.15vh;
+      --text-table-head: 1.9vh;
+      --text-table-row: 2.5vh;
+      --text-table-time: 2.75vh;
+      --text-meta: 1.2vh;
+      --row-min-h: calc((100vh - var(--banner-h) - var(--chrome-h) - var(--table-head-h) - 2 * var(--pad) - 3 * var(--gap) - 2.2vh) / 11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: "Noto Sans KR", sans-serif;
+      color: var(--text-body);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 45% at 85% 0%, rgba(145, 0, 141, 0.22), transparent),
+        radial-gradient(ellipse 60% 40% at 15% 100%, rgba(245, 130, 32, 0.08), transparent),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.12) 2px,
+          rgba(0, 0, 0, 0.12) 4px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .board {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: var(--banner-h) var(--chrome-h) 1fr var(--chrome-h);
+      grid-template-areas:
+        "banner"
+        "status"
+        "table"
+        "footer";
+      width: 100vw;
+      height: 100vh;
+      padding: var(--pad);
+      gap: var(--gap);
+    }
+
+    .board-header {
+      grid-area: banner;
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 14px;
+      padding-right: calc(var(--clock-w) + 12px);
+      background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .header-brand {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.15em;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: var(--text-banner);
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .header-sub {
+      font-size: var(--text-banner-sub);
+      font-weight: 500;
+      color: var(--brand-grey);
+      filter: brightness(1.35);
+      letter-spacing: 0.1em;
+    }
+
+    .clock-block {
+      position: absolute;
+      top: var(--pad);
+      right: var(--pad);
+      z-index: 5;
+      width: var(--clock-w);
+      text-align: right;
+      line-height: 1.05;
+      pointer-events: none;
+    }
+
+    .clock-time {
+      font-family: "Share Tech Mono", monospace;
+      font-size: var(--text-clock);
+      font-weight: 400;
+      color: var(--accent-amber);
+      text-shadow: var(--glow-amber);
+      letter-spacing: 0.05em;
+    }
+
+    .clock-date {
+      font-size: var(--text-clock-date);
+      color: var(--text-dim);
+      margin-top: 0.15em;
+      letter-spacing: 0.03em;
+    }
+
+    .status-bar {
+      grid-area: status;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      padding: 0 10px;
+      background: rgba(145, 0, 141, 0.08);
+      border-left: 3px solid var(--brand-purple);
+      border-radius: 4px;
+      font-size: var(--text-meta);
+      line-height: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 0.55em;
+      height: 0.55em;
+      border-radius: 50%;
+      background: var(--brand-orange);
+      box-shadow: var(--glow-amber);
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .table-wrap {
+      grid-area: table;
+      min-height: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: var(--col-template);
+      align-items: center;
+      min-height: var(--table-head-h);
+      padding: 0 clamp(10px, 1.2vw, 16px);
+      background: linear-gradient(180deg, #4a1548 0%, #2a1028 100%);
+      border-bottom: 2px solid var(--brand-orange);
+      font-size: var(--text-table-head);
+      font-weight: 700;
+      color: var(--accent-cyan);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .table-head span {
+      text-align: center;
+    }
+
+    .table-head span.col-region,
+    .table-body .cell-region {
+      text-align: left;
+    }
+
+    .table-body {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .table-scroll {
+      animation: scroll-up var(--scroll-duration, 40s) linear infinite;
+    }
+
+    .table-scroll:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes scroll-up {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: var(--col-template);
+      align-items: center;
+      min-height: var(--row-min-h);
+      padding: 0 clamp(10px, 1.2vw, 16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: var(--text-table-row);
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .table-row:nth-child(even) {
+      background: var(--bg-row-alt);
+    }
+
+    .table-row.imminent {
+      background: var(--bg-row-hover);
+      border-left: 4px solid var(--brand-purple);
+    }
+
+    .cell {
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cell-region {
+      justify-content: flex-start;
+      font-weight: 700;
+      font-size: 0.92em;
+      letter-spacing: 0.02em;
+    }
+
+    .region-badge {
+      display: inline-block;
+      padding: 0.15em 0.55em;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+    }
+
+    .region-수도권 { color: #c9a0e8; text-shadow: var(--glow-purple); }
+    .region-강원권 { color: #b8d4e8; text-shadow: 0 0 8px rgba(184, 212, 232, 0.35); }
+    .region-충청권 { color: #d4b8f0; text-shadow: var(--glow-purple); }
+    .region-영남권 { color: var(--brand-orange); text-shadow: var(--glow-amber); }
+    .region-호남권 { color: #e8b8d4; text-shadow: 0 0 8px rgba(232, 184, 212, 0.35); }
+    .region-미분류 { color: var(--text-dim); }
+
+    .cell-time {
+      font-family: "Share Tech Mono", monospace;
+      font-size: var(--text-table-time);
+      font-weight: 400;
+      color: var(--accent-amber);
+      text-shadow: var(--glow-amber);
+      justify-content: center;
+    }
+
+    .cell-dest {
+      font-weight: 700;
+      color: #fff;
+      justify-content: flex-start;
+      padding-left: clamp(4px, 1vw, 12px);
+    }
+
+    .cell-seats {
+      font-family: "Share Tech Mono", monospace;
+      font-weight: 700;
+    }
+
+    .cell-seats.available {
+      color: var(--accent-green);
+      text-shadow: var(--glow-green);
+    }
+
+    .cell-seats.few {
+      color: var(--accent-amber);
+      text-shadow: var(--glow-amber);
+    }
+
+    .cell-seats.soldout {
+      color: var(--accent-red);
+      text-shadow: 0 0 10px rgba(255, 77, 77, 0.5);
+      animation: blink 1.2s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.65; }
+    }
+
+    .cell-direction {
+      color: var(--accent-cyan);
+      font-size: 0.85em;
+    }
+
+    .cell-platform {
+      font-family: "Share Tech Mono", monospace;
+      font-size: 1.05em;
+      color: var(--brand-purple);
+      filter: brightness(1.35);
+      text-shadow: var(--glow-purple);
+    }
+
+    .cell-fare {
+      font-family: "Share Tech Mono", monospace;
+      color: var(--brand-grey);
+      filter: brightness(1.4);
+      font-size: 0.9em;
+    }
+
+    .footer-bar {
+      grid-area: footer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+      padding: 0 10px;
+      font-size: var(--text-meta);
+      color: var(--text-dim);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .footer-bar span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .error-panel {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--accent-red);
+      font-size: 1.2rem;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .error-panel code {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: "Share Tech Mono", monospace;
+      color: var(--accent-amber);
+      font-size: 0.95rem;
+    }
+
+    .empty-msg {
+      padding: 48px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 1.2rem;
+    }
+
+    .view-type-btn {
+      position: fixed;
+      right: 8px;
+      bottom: 8px;
+      z-index: 100;
+      padding: 5px 10px;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(22, 18, 28, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .view-type-btn:hover {
+      color: var(--brand-orange);
+      border-color: var(--brand-orange);
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="clock-block">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate"></div>
+    </div>
+
+    <header class="board-header">
+      <div class="header-brand">
+        <p class="header-title">동서울 터미널</p>
+        <span class="header-sub">출발 안내 · DEPARTURE INFORMATION</span>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText">실시간 출발 정보를 표시합니다</span>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <div class="table-head" id="tableHead"></div>
+      <div class="table-body" id="tableBody">
+        <div class="table-scroll" id="tableScroll"></div>
+      </div>
+    </div>
+
+    <div class="error-panel" id="errorPanel">
+      <p>지역정보.txt 를 불러올 수 없습니다.</p>
+      <p>로컬 웹 서버로 페이지를 열어주세요.</p>
+      <code>cd homepage && python -m http.server 8080</code>
+      <p>브라우저에서 <strong>http://localhost:8080</strong> 접속</p>
+    </div>
+
+    <footer class="footer-bar">
+      <span>※ 동서울 터미널 · 도착지 권역(수도·강원·충청·영남·호남) · 제주권 노선 미운행</span>
+      <span id="lastUpdate">—</span>
+    </footer>
+  </div>
+
+  <a href="view-type.html" class="view-type-btn">VIEW_TYPE</a>
+
+  <script src="departure-data.js"></script>
+  <script>
+    const D = DepartureData;
+
+    function renderRegionCell(region) {
+      return `<span class="cell cell-region region-${region}"><span class="region-badge">${D.escapeHtml(region)}</span></span>`;
+    }
+
+    function renderBoard(headers, rows) {
+      const colTemplate = D.buildColumnTemplate(headers);
+      document.documentElement.style.setProperty("--col-template", colTemplate);
+
+      const tableHead = document.getElementById("tableHead");
+      tableHead.innerHTML = headers
+        .map((h) => `<span class="${h.includes("지역") ? "col-region" : ""}">${h}</span>`)
+        .join("");
+
+      const scroll = document.getElementById("tableScroll");
+      if (rows.length === 0) {
+        scroll.innerHTML = `<div class="empty-msg">표시할 출발 정보가 없습니다.<br>지역정보.txt [출발] 섹션에 데이터를 추가해 주세요.</div>`;
+        document.getElementById("statusText").textContent = "운행 정보 대기 중";
+        return;
+      }
+
+      const timeHeader = headers.find((h) => h.includes("출발") && h.includes("시간"));
+
+      const rowHtml = rows
+        .map((row) => {
+          const timeVal = timeHeader ? D.getCellValue(timeHeader, headers, row) : "";
+          const imminent = D.isImminent(timeVal);
+
+          const cells = headers
+            .map((header) => {
+              if (header.includes("지역")) {
+                return renderRegionCell(D.getCellValue(header, headers, row));
+              }
+              let val = D.getCellValue(header, headers, row);
+              if (header.includes("요금")) val = D.formatFare(val);
+              const cls = D.cellClass(header, val);
+              return `<span class="cell ${cls}">${D.escapeHtml(String(val))}</span>`;
+            })
+            .join("");
+          return `<div class="table-row${imminent ? " imminent" : ""}">${cells}</div>`;
+        })
+        .join("");
+
+      const needsScroll = rows.length > 11;
+      scroll.innerHTML = needsScroll ? rowHtml + rowHtml : rowHtml;
+      scroll.style.animation = needsScroll ? "" : "none";
+
+      if (needsScroll) {
+        const duration = Math.max(24, rows.length * 4);
+        document.documentElement.style.setProperty("--scroll-duration", duration + "s");
+      }
+
+      document.getElementById("statusText").textContent =
+        `총 ${rows.length}건 · 실시간 출발 안내`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+      document.getElementById("clockTime").textContent = `${h}:${m}:${s}`;
+
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      document.getElementById("clockDate").textContent =
+        `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")} (${days[now.getDay()]})`;
+    }
+
+    async function loadData() {
+      try {
+        const { headers, rows } = await D.loadDepartures();
+
+        document.getElementById("errorPanel").style.display = "none";
+        document.getElementById("tableWrap").style.display = "flex";
+        renderBoard(headers, rows);
+
+        const now = new Date();
+        document.getElementById("lastUpdate").textContent =
+          `갱신 ${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}:${now.getSeconds().toString().padStart(2, "0")}`;
+      } catch {
+        document.getElementById("tableWrap").style.display = "none";
+        document.getElementById("errorPanel").style.display = "flex";
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadData();
+    setInterval(loadData, 30000);
+  </script>
+</body>
+</html>
